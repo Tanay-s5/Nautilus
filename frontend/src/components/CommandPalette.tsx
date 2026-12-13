@@ -62,7 +62,7 @@ const commands: CommandItem[] = [
   { id: "toggle-sidebar", label: "Toggle sidebar", icon: PanelLeft, category: "View", shortcut: "Ctrl+B", keywords: "hide show panel" },
   { id: "toggle-theme", label: "Toggle light / dark theme", icon: SunMoon, category: "View", keywords: "appearance colour color night" },
   { id: "settings", label: "Open settings", icon: Settings, category: "View", keywords: "preferences fonts size" },
-  { id: "toggle-thinking", label: "Toggle thinking mode", icon: Sparkles, category: "Generate", shortcut: "Ctrl+Shift+M", keywords: "deep reasoning model" },
+  { id: "toggle-thinking", label: "Toggle thinking mode", icon: Sparkles, category: "Generate", shortcut: "Ctrl+Shift+M", keywords: "deep detailed answer" },
   { id: "clear", label: "Clear canvas", icon: Trash2, category: "Danger", keywords: "delete remove all reset" },
 ];
 

@@ -2,6 +2,8 @@
   "name": "nautilus",
   "private": true,
   "version": "1.0.0",
+  "description": "A spatial knowledge workspace. Prompts become connected cards and typed graphs",
+  "author": "Thanas R and Tanay S",
   "license": "GPL-3.0-only",
   "workspaces": [
     "frontend"

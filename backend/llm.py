@@ -40,7 +40,11 @@ CARD_STYLES = {"glass", "plain", "outline", "quote", "film", "compact"}
 
 
 def call_llm(prompt: str, max_tokens: int = 1024, json_mode: bool = False, deep: bool = False) -> str:
-    """Text-generation path: prose and JSON use Nemotron (Super VL when thinking)."""
+    """Text-generation path: prose and JSON use Nemotron Lightning.
+
+    deep=True asks the same fast model for a longer answer instead of swapping
+    to a slower reasoning model.
+    """
     try:
         return call_text(prompt, max_tokens=max_tokens, json_mode=json_mode, deep=deep)
     except OpenRouterError as exc:
@@ -160,27 +164,28 @@ def _normalize_node_images(nodes) -> None:
 
 
 _DEEP_CARD_RULES = """
-- THINKING MODE: this is the deep reference version of the card. Go far past the minimum.
-- details: 250-450 words in one string with \\n line breaks. Open with a 2-3 sentence
-  lead, then 3-4 "## " subsections with 2-4 bullets each, then one compact markdown
+- THINKING MODE: this is the detailed version of the card, but it must still
+  finish quickly. Aim for a focused reference note, not an essay.
+- details: 160-260 words in one string with \\n line breaks. Open with a 2-3 sentence
+  lead, then 2-3 "## " subsections with 2-3 bullets each, then one compact markdown
   table that compares the important cases or trade-offs. Close with one real
   limitation or open question.
-- previewBullets: 5-6 points, each adding a different fact; never restate details.
-- applications, examples, misconceptions, constraints: 3-5 concrete entries each,
+- previewBullets: 4-5 points, each adding a different fact; never restate details.
+- applications, examples, misconceptions, constraints: 2-4 concrete entries each,
   every one a full sentence with a specific name, number, mechanism or consequence.
-- corePrinciples: 4-6 entries written as principles, not restated preview bullets.
-- mechanism: a 4-6 step causal chain, one step per entry.
+- corePrinciples: 3-5 entries written as principles, not restated preview bullets.
+- mechanism: a 4-5 step causal chain, one step per entry.
 - problemPatterns: 1-3 sentences describing the recurring shape of this problem.
 - formalStructure: name the actual mathematical or structural form and say why it fits.
 """
 
 
 def build_prompt(user_prompt: str, deep: bool = False) -> str:
-    details_words = "250-450" if deep else "under 140"
+    details_words = "160-260" if deep else "under 140"
     details_shape = "2-4 markdown bullets"
     if deep:
-        details_shape = '2-4 markdown bullets, then 3-4 "## " subsections and one compact markdown table'
-    token_cap = 9000 if deep else 700
+        details_shape = '2-3 "## " subsections with 2-3 bullets each and one compact markdown table'
+    token_cap = 4500 if deep else 700
     return f"""
 You must return ONLY valid JSON. No explanation. No markdown fences.
 
@@ -468,7 +473,7 @@ def request_json(prompt: str, max_tokens: int, deep: bool = False) -> dict:
 
 
 def generate_card_data(user_prompt: str, deep: bool = False) -> dict:
-    data = request_json(build_prompt(user_prompt, deep=deep), max_tokens=9000 if deep else 2500, deep=deep)
+    data = request_json(build_prompt(user_prompt, deep=deep), max_tokens=4500 if deep else 2500, deep=deep)
 
     _normalize_card_presentation(data)
     _normalize_card_image(data)
@@ -739,14 +744,14 @@ def generate_flowchart_data(
     - "chat": a plain-text assistant reply
     - "kanban": a list of tasks for the kanban board
 
-    deep=True is thinking mode: the reasoning model is used and every card is
-    written as a full reference section instead of a summary.
+    deep=True is thinking mode: the same fast model writes a longer, more
+    detailed answer instead of switching to a slower reasoning model.
     """
     existing_nodes = existing_nodes or []
 
     if action == "chat":
         answer_rule = (
-            "Answer in 6-10 sentences of plain text with concrete detail: name the "
+            "Answer in 5-8 sentences of plain text with concrete detail: name the "
             "mechanisms, numbers or examples that matter, and end with the one "
             "takeaway a reader should keep."
             if deep
@@ -764,7 +769,7 @@ Cards on the canvas:
 
 Question: {user_prompt}
 """
-        text = call_llm(prompt, max_tokens=2200 if deep else 800, deep=deep)
+        text = call_llm(prompt, max_tokens=1600 if deep else 800, deep=deep)
         return {"response": text}
 
     if action == "kanban":
@@ -778,13 +783,13 @@ Format:
 }}
 
 Rules:
-- {"6 to 12" if deep else "4 to 8"} tasks that break the goal down
+- {"5 to 10" if deep else "4 to 8"} tasks that break the goal down
 - {"each description names a concrete first step, tool or deliverable" if deep else "one sentence per task"}
 - priority must be "low", "medium" or "high"
 
 Goal: {user_prompt}
 """
-        return request_json(prompt, max_tokens=3000 if deep else 2000, deep=deep)
+        return request_json(prompt, max_tokens=2500 if deep else 2000, deep=deep)
 
     decision = call_structure_decision(user_prompt, _canvas_geometry_note(existing_nodes, layout_direction))
     if deep:
@@ -793,12 +798,12 @@ Goal: {user_prompt}
             "- **Point:** 12-18 words\\n- **Point:** 12-18 words\\n"
             "- **Point:** 12-18 words>"
         )
-        depth_rules = """- THINKING MODE: every card is a reference section, not a label. Each card's
-  content must be 120-220 words: a real lead sentence, 4-6 **bold** bullets with
-  figures, names, dates or mechanisms, and one "## " subsection or a compact
+        depth_rules = """- THINKING MODE: every card is a detailed mini-section, not a label. Each
+  card's content must be 90-150 words: a real lead sentence, 3-5 **bold** bullets
+  with figures, names, dates or mechanisms, and one "## " subsection or a compact
   markdown table when the card compares options, stages or trade-offs.
-- The word minimum is strict: a card under 120 words is a failed card. Leaves get
-  120-160 words, branch cards 160-220, and the root 200-260 words.
+- Aim for detail that still reads in one sitting: leaves 90-120 words, branch
+  cards 120-150, and the root 150-190 words.
 - Bullets must carry new information every time: a number, a named example, a
   cause, or a consequence. Never write "important", "interesting" or "many".
 - Do not pad. Depth means specific, checkable facts and causal detail, never
@@ -917,7 +922,7 @@ Topic: {user_prompt}
 Existing nodes on the canvas:
 {_existing_nodes_summary(existing_nodes)}
 """
-    data = request_json(prompt, max_tokens=9000 if deep else 5000, deep=deep)
+    data = request_json(prompt, max_tokens=6000 if deep else 5000, deep=deep)
     # Models still fall back to a flat star for "list of things" prompts (one
     # root with every branch directly attached). Repair that topology once so a
     # generated flowchart actually splits into a tree instead of a wheel. The
@@ -1059,7 +1064,7 @@ Current JSON:
 Topic: {user_prompt}
 """
     try:
-        repaired = request_json(repair_prompt, max_tokens=9000 if deep else 4000, deep=deep)
+        repaired = request_json(repair_prompt, max_tokens=6000 if deep else 4000, deep=deep)
     except Exception as exc:  # a repair pass must never break a valid generation
         print(f"Flowchart topology repair skipped: {exc}")
         return data

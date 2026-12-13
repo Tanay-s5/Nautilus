@@ -249,18 +249,17 @@ function KnowledgeCanvasContent({
   const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
   const [showPathExplain, setShowPathExplain] = useState(false);
   const [generationMode, setGenerationMode] = useState<GenerationMode>("flowchart");
-  // Thinking mode: Nemotron Super VL instead of the fast model, so cards and
-  // answers are reference-deep. Converge is the deep-reading mode, so it turns
-  // Thinking on by default; the chip can still switch it off.
+  // Thinking mode asks the same fast Nemotron model for a longer, more
+  // detailed answer. Converge is meant to be quick, so it keeps Thinking off by
+  // default; the chip can still turn it on for a deeper card.
   const [thinking, setThinking] = useState(false);
   const [contextMenu, setContextMenu] = useState<{ nodeId: string; x: number; y: number; areaLabel?: boolean } | null>(null);
 
-  // Converge is the deep-reading mode, so it switches Thinking on by default.
-  // It stays switchable: turning it off here is not undone until the reader
-  // leaves Converge and comes back.
+  // Converge is the quick card mode, so entering it resets Thinking to off. The
+  // chip stays switchable after that until the reader leaves the mode.
   const activeGenerationMode = canvasMode ?? generationMode;
   useEffect(() => {
-    if (activeGenerationMode === "knowledge") setThinking(true);
+    if (activeGenerationMode === "knowledge") setThinking(false);
   }, [activeGenerationMode]);
 
   // Card clipboard. The browser clipboard is left alone; copying a card keeps

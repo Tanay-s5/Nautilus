@@ -45,6 +45,17 @@ class OpenRouterRoutingTests(unittest.TestCase):
             self.assertEqual(payload["reasoning"], {"enabled": False, "exclude": True})
             self.assertNotIn("response_format", payload)
 
+    def test_thinking_mode_keeps_the_fast_model(self):
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}), patch(
+            "urllib.request.urlopen",
+            return_value=FakeResponse({"choices": [{"message": {"content": "Detailed"}}]}),
+        ) as request:
+            self.assertEqual(call_text("Explain deeply", deep=True), "Detailed")
+            payload = json.loads(request.call_args.args[0].data)
+            self.assertEqual(payload["model"], TEXT_MODEL)
+            self.assertEqual(payload["reasoning"], {"enabled": False, "exclude": True})
+            self.assertGreater(payload["max_tokens"], 0)
+
     def test_decision_uses_requested_decider_and_typed_answer(self):
         answer = {
             "answers": {

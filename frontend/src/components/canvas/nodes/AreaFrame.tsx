@@ -8,7 +8,7 @@ export interface AreaFrameData {
   subtitle?: string;
   /** Set right after a drag creates the group so the title opens for typing. */
   autoEditLabel?: boolean;
-  /** Generated frames refit themselves until the reader resizes them. */
+  /** Generated frames refit themselves until the reader moves or resizes them. */
   autoFit?: boolean;
   /** Cards wrapped by an auto-generated frame. */
   memberIds?: string[];
@@ -154,6 +154,11 @@ function AreaFrameComponent({ data, selected }: NodeProps) {
       />
 
       <div className="pointer-events-none absolute inset-0 rounded-[10px]" />
+
+      {/* A grab strip across the top edge makes the region draggable even when
+          the title is short or partly hidden. Kept a few pixels inside the
+          border so the top resize handle still wins on the edge itself. */}
+      <div className="drag-handle pointer-events-auto absolute inset-x-2 top-1 h-9 cursor-grab active:cursor-grabbing" />
 
       {/* The group title sits inside the top-left of its region. It remains a
           child of the area node so dragging/resizing the region carries it. */}

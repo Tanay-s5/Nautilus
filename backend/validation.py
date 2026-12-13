@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 class PromptRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=6000)
-    # Thinking mode: slower, much deeper card content.
+    # Thinking mode: longer, more detailed card content on the fast model.
     thinking: bool = False
 
 
@@ -83,7 +83,7 @@ class FlowchartRequest(BaseModel):
     action: str = Field(default="flowchart", pattern="^(flowchart|chat|kanban)$")
     layoutDirection: str = Field(default="TB", pattern="^(TB|LR)$")
     existingNodes: List[FlowchartNodeContext] = Field(default_factory=list, max_length=120)
-    # Thinking mode: slower, much deeper cards and answers.
+    # Thinking mode: longer, more detailed cards and answers.
     thinking: bool = False
 
 

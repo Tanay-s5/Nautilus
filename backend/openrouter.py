@@ -1,8 +1,8 @@
 """OpenRouter transport and typed model routing for Nautilus.
 
 Decider Flash answers classification/choice questions through the Decisions API.
-Nemotron generates prose and JSON through Chat Completions. Neither function
-fabricates a fallback response when the provider is unavailable.
+Nemotron Lightning generates prose and JSON through Chat Completions. Neither
+function fabricates a fallback response when the provider is unavailable.
 """
 
 import json
@@ -25,9 +25,9 @@ OPENROUTER_BASE_URL = "https://openrouter.ai"
 # environment so a free-tier rename does not break the whole app.
 DECISION_MODEL = os.getenv("OPENROUTER_DECISION_MODEL", "perplexity/pplx-decider-flash-v1.3:free")
 TEXT_MODEL = os.getenv("OPENROUTER_TEXT_MODEL", "nvidia/nemotron-3.5-lightning:free")
-# Thinking mode swaps the text model for Nemotron Super VL, a larger model that
-# reasons before answering. Free-tier speed, richer output.
-REASONING_MODEL = os.getenv("OPENROUTER_REASONING_MODEL", "nvidia/nemotron-3.5-super-vl:free")
+# Thinking mode keeps the same fast model and asks it for a longer, more
+# detailed answer. Swapping to a slower reasoning model made every thinking
+# generation wait on hidden chain-of-thought before a single word appeared.
 FLOW_STRUCTURES = ("sequential", "branching", "cyclical")
 
 
@@ -91,15 +91,16 @@ def call_text(
     json_mode: bool = False,
     deep: bool = False,
 ) -> str:
-    """Generate text with Nemotron; JSON is prompt-enforced and parsed by llm.py.
+    """Generate text with Nemotron Lightning; JSON is prompt-enforced.
 
     The free Nemotron endpoint does not guarantee structured-output support, so
     json_mode adds an explicit system instruction rather than response_format.
 
-    deep=True routes to the Nemotron Super VL reasoning model instead: the caller
-    has opted into a slower call in exchange for a much more thorough answer.
+    deep=True keeps thinking mode's longer, reference-style answer but no longer
+    swaps in a separate reasoning model. The fast model writes it directly, so a
+    detailed card arrives in seconds instead of minutes.
     """
-    model = REASONING_MODEL if deep else TEXT_MODEL
+    model = TEXT_MODEL
     messages = []
     if json_mode:
         messages.append({
@@ -107,7 +108,7 @@ def call_text(
             "content": (
                 "Return only valid JSON. Do not use Markdown fences or add commentary."
                 if not deep
-                else "Think the topic through carefully, then return only valid JSON. "
+                else "Write a detailed answer, then return only valid JSON. "
                      "No Markdown fences, no commentary, no trailing text."
             ),
         })
@@ -118,47 +119,23 @@ def call_text(
         "messages": messages,
         "temperature": 0.35 if deep else 0.2,
         "max_tokens": max_tokens,
+        # The fast model should answer, not think. Hidden reasoning would eat
+        # the completion budget and delay the visible text.
+        "reasoning": {"enabled": False, "exclude": True},
     }
+    timeout = 120.0 if deep else 90.0
     try:
-        result = _post(
-            "/api/v1/chat/completions",
-            {
-                **payload,
-                # Reasoning models think first unless told otherwise. Thinking
-                # mode wants that; the fast path must not spend its whole
-                # budget on hidden reasoning and return an empty answer.
-                "reasoning": (
-                    {"enabled": True} if deep else {"enabled": False, "exclude": True}
-                ),
-            },
-            # Super VL spends a long time reasoning before it writes anything.
-            timeout=300.0 if deep else 90.0,
-        )
+        result = _post("/api/v1/chat/completions", payload, timeout=timeout)
     except OpenRouterError as exc:
-        # A model/endpoint that rejects the reasoning switch would otherwise
-        # fail every generation; retry once with the plain request body.
+        # A model route that rejects the reasoning switch would otherwise fail
+        # every generation; retry once with the plain request body.
         if exc.status_code in (400, 404, 422):
             print(f"Retrying {model} without the reasoning switch: {exc.detail}")
-            result = _post(
-                "/api/v1/chat/completions",
-                payload,
-                timeout=300.0 if deep else 90.0,
-            )
+            payload = {key: value for key, value in payload.items() if key != "reasoning"}
+            result = _post("/api/v1/chat/completions", payload, timeout=timeout)
         else:
             raise
     content = _extract_text(result)
-    if not content and deep:
-        # Nemotron Super VL can spend the whole completion budget on hidden
-        # reasoning and return no visible text. A second pass without the
-        # reasoning switch always writes the answer, so a generation never
-        # fails just because the model thought too long.
-        print(f"{model} returned no visible text; retrying without reasoning.")
-        result = _post(
-            "/api/v1/chat/completions",
-            {**payload, "reasoning": {"enabled": False, "exclude": True}},
-            timeout=180.0,
-        )
-        content = _extract_text(result)
     if not content:
         raise OpenRouterError(502, f"{model} returned an empty response.")
     return content

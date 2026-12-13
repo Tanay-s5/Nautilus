@@ -419,16 +419,21 @@ function useCanvasStoreInternal() {
   const onNodesChange = useCallback((changes: NodeChange[]) => {
     setNodes((nds) => {
       const next = applyNodeChanges(changes, nds);
-      // A manual resize is the reader saying "I want this frame exactly like
-      // this", so the generated frame stops refitting itself.
-      const resized = new Set(
+      // A manual resize or drag is the reader saying "I want this frame exactly
+      // here", so the generated frame stops refitting itself. Without this, a
+      // generated group snapped back to its members the moment it was moved.
+      const touched = new Set(
         changes
-          .map((change) => (change.type === "dimensions" && change.resizing ? change.id : null))
+          .map((change) => {
+            if (change.type === "position") return change.id;
+            if (change.type === "dimensions" && change.resizing) return change.id;
+            return null;
+          })
           .filter((id): id is string => id !== null),
       );
-      if (resized.size === 0) return next;
+      if (touched.size === 0) return next;
       return next.map((node) => {
-        if (node.type !== "area" || !resized.has(node.id)) return node;
+        if (node.type !== "area" || !touched.has(node.id)) return node;
         const data = node.data as Record<string, unknown>;
         if (!data?.autoFit) return node;
         return { ...node, data: { ...data, autoFit: false } };
@@ -1231,6 +1236,9 @@ const onEdgesChange = useCallback((changes: EdgeChange[]) => {
           height,
           style: { width, height },
           zIndex: -1,
+          // Frames are always movable, even though they render behind cards.
+          draggable: true,
+          selectable: true,
           // Generated frames are already named: never open a text cursor.
           data: {
             label: group.label,

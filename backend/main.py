@@ -26,7 +26,7 @@ from calibration import (
     ratings_until_next_refit,
 )
 from graph_ranking import evaluate_graph_ranking
-from openrouter import DECISION_MODEL, REASONING_MODEL, TEXT_MODEL
+from openrouter import DECISION_MODEL, TEXT_MODEL
 from embedding import (
     BOUNDARY_BAND,
     LINK_THRESHOLD,
@@ -220,7 +220,6 @@ def ping():
         "storage": database.describe(),
         "ai_configured": bool(os.getenv("OPENROUTER_API_KEY")),
         "text_model": TEXT_MODEL,
-        "reasoning_model": REASONING_MODEL,
         "decision_model": DECISION_MODEL,
     }
 

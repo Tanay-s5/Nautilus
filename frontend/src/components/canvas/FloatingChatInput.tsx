@@ -25,7 +25,7 @@ interface FloatingChatInputProps {
   mode?: GenerationMode;
   /** Mode this board is locked to; the other option is disabled. */
   lockedMode?: GenerationMode | null;
-  /** Thinking mode: a slower model that writes much deeper cards and answers. */
+  /** Thinking mode: the fast model writes a longer, more detailed card. */
   thinking?: boolean;
   onThinkingChange?: (thinking: boolean) => void;
   /** Files picked from the + menu, handed to the canvas (images, text, markdown). */

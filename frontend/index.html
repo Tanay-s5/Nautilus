@@ -6,21 +6,45 @@
     <title>Nautilus</title>
     <meta
       name="description"
-      content="Nautilus is a spatial knowledge workspace. Prompts become structured cards and typed flowcharts on an infinite canvas, and related ideas are linked with a label and a reason. Converge compares cards across nine embedded fields and learns from your ratings, so the board shows how a topic fits together instead of a transcript."
+      content="A spatial knowledge workspace. Prompts become connected cards and typed graphs"
     />
-    <meta name="author" content="Thanas R" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="author" content="Thanas R and Tanay S (Tanay Sarvashetty)" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta
+      name="keywords"
+      content="Nautilus, Nautilus flowchart, Nautilus spatial, spatial knowledge workspace, knowledge cards, typed flowcharts, infinite canvas, knowledge graph, flowchart generator, concept map"
+    />
+    <meta name="application-name" content="Nautilus" />
+    <meta name="theme-color" content="#eef2f6" />
+
+    <link rel="canonical" href="https://nautiluss.pages.dev/" />
+    <link rel="author" href="https://github.com/Thanas-R" />
+    <link rel="author" href="https://github.com/Tanay-s5" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Nautilus" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://nautiluss.pages.dev/" />
     <meta property="og:title" content="Nautilus" />
-    <meta property="og:description" content="A spatial knowledge workspace. Prompts become connected cards and typed graphs on an infinite canvas." />
-    <meta property="og:image" content="/websiteimage.png" />
+    <meta
+      property="og:description"
+      content="A spatial knowledge workspace. Prompts become connected cards and typed graphs"
+    />
+    <meta property="og:image" content="https://nautiluss.pages.dev/flowchart.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Nautilus" />
-    <meta name="twitter:description" content="A spatial knowledge workspace. Prompts become connected cards and typed graphs on an infinite canvas." />
-    <meta name="twitter:image" content="/websiteimage.png" />
+    <meta
+      name="twitter:description"
+      content="A spatial knowledge workspace. Prompts become connected cards and typed graphs"
+    />
+    <meta name="twitter:image" content="https://nautiluss.pages.dev/flowchart.png" />
+
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
@@ -36,10 +60,184 @@
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Space+Grotesk:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "url": "https://nautiluss.pages.dev/",
+            "name": "Nautilus",
+            "alternateName": ["Nautilus spatial", "Nautilus flowchart"],
+            "description": "A spatial knowledge workspace. Prompts become connected cards and typed graphs.",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Nautilus",
+            "url": "https://nautiluss.pages.dev/",
+            "description": "A spatial knowledge workspace. Prompts become connected cards and typed graphs.",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Web",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "image": "https://nautiluss.pages.dev/flowchart.png",
+            "screenshot": "https://nautiluss.pages.dev/flowchart.png",
+            "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+            "author": [
+              {
+                "@type": "Person",
+                "name": "Thanas R",
+                "alternateName": ["Thanas", "Thanas-R"],
+                "url": "https://github.com/Thanas-R",
+                "sameAs": ["https://github.com/Thanas-R"]
+              },
+              {
+                "@type": "Person",
+                "name": "Tanay S",
+                "alternateName": ["Tanay Sarvashetty", "Tanay-s5"],
+                "url": "https://github.com/Tanay-s5",
+                "sameAs": ["https://github.com/Tanay-s5"]
+              }
+            ],
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          }
+        ]
+      }
+    </script>
+
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: #eef2f6;
+      }
+
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 24px;
+        background-color: #eef2f6;
+        background-image: radial-gradient(circle at 50% 0%, #ffffff 0%, #eef2f6 48%, #e3e9ef 100%);
+      }
+
+      .boot-card {
+        width: min(780px, 100%);
+        overflow: hidden;
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow:
+          0 28px 70px -30px rgba(15, 23, 42, 0.45),
+          0 2px 6px rgba(15, 23, 42, 0.06);
+      }
+
+      .boot-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .boot-caption {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: #5b6b7c;
+      }
+
+      .boot-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #0f766e;
+        animation: bootPulse 1.4s ease-in-out infinite;
+      }
+
+      @keyframes bootPulse {
+        0%,
+        100% {
+          opacity: 0.25;
+          transform: scale(0.8);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot-dot {
+          animation: none;
+        }
+      }
+
+      .nojs {
+        max-width: 640px;
+        margin: 80px auto;
+        padding: 0 24px;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #1c2430;
+      }
+
+      .nojs h1 {
+        margin: 0 0 12px;
+        font-size: 32px;
+      }
+
+      .nojs a {
+        color: #0f766e;
+      }
+    </style>
+
+    <noscript>
+      <style>
+        #boot {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot">
+        <div class="boot-card">
+          <img
+            src="/flowchart.png"
+            width="3072"
+            height="1728"
+            alt="Nautilus flowchart workspace preview"
+          />
+        </div>
+        <div class="boot-caption"><span class="boot-dot"></span>Loading workspace</div>
+      </div>
+    </div>
+
+    <noscript>
+      <main class="nojs">
+        <h1>Nautilus</h1>
+        <p>A spatial knowledge workspace. Prompts become connected cards and typed graphs</p>
+        <p>Enable JavaScript to open the workspace.</p>
+      </main>
+    </noscript>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

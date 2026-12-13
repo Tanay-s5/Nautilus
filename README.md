@@ -2,7 +2,7 @@
 
 <img src="docs/images/nautilus.png" alt="Nautilus" width="100%" />
 
-A spatial knowledge workspace. Prompts become connected cards and typed graphs on an infinite canvas.
+A spatial knowledge workspace. Prompts become connected cards and typed graphs
 
 ![Python](https://img.shields.io/badge/Python-3.12-0f766e?style=flat-square&logo=python&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-0f766e?style=flat-square&logo=typescript&logoColor=white)
@@ -122,10 +122,9 @@ flowchart TD
 | Role | Default model | Work |
 |---|---|---|
 | Topology | `perplexity/pplx-decider-flash-v1.3:free` | Chooses the flowchart shape and its typed edges |
-| Text | `nvidia/nemotron-3.5-lightning:free` | Cards, flowchart bodies, chat replies and path explanations |
-| Reasoning | `nvidia/nemotron-3.5-super-vl:free` | Thinking mode for denser, more technical output |
+| Text | `nvidia/nemotron-3.5-lightning:free` | Cards, flowchart bodies, chat replies, path explanations and Thinking mode |
 
-The decision and text roles are fixed by design, and each is overridable from `.env`. If the decision model is unavailable, a local keyword planner picks the topology. If Torch is not installed, a deterministic 384 dimension hashing embedder keeps the app runnable with its own similarity threshold.
+The decision and text roles are fixed by design, and each is overridable from `.env`. Thinking mode keeps the text model and asks it for a longer answer, so detailed cards still arrive quickly. If the decision model is unavailable, a local keyword planner picks the topology. If Torch is not installed, a deterministic 384 dimension hashing embedder keeps the app runnable with its own similarity threshold.
 
 **Storage and runtime**
 
@@ -145,7 +144,7 @@ A flowchart prompt becomes a typed graph instead of a paragraph. The planner cho
 2. The text model writes every node body.
 3. The canvas lays out the graph vertically or horizontally, using the spacing from Settings.
 
-A prompt sent to a populated board receives the existing cards as context, so a new graph extends the board instead of replacing it. Chat replies and kanban task lists use the same endpoint through an `action` field. Thinking mode swaps in the reasoning model for denser graphs.
+A prompt sent to a populated board receives the existing cards as context, so a new graph extends the board instead of replacing it. Chat replies and kanban task lists use the same endpoint through an `action` field. Thinking mode asks the same fast model for longer, denser cards instead of switching to a slower reasoning model.
 
 ## Converge mode
 
@@ -283,7 +282,7 @@ docker build -t nautilus .
 docker run --rm -p 8000:8000 -e OPENROUTER_API_KEY=sk-or-... -v nautilus-data:/data nautilus
 ```
 
-For a free public deployment, the static frontend can live on any static host and the API on any Python host or in the included Docker image. Point `VITE_API_URL` at the API and add the frontend origin to `CORS_ORIGINS`.
+For a free public deployment, build the frontend with `bun run build` and serve `dist` on Cloudflare Pages, with the API on Render or any Python host. Point `VITE_API_URL` at the API and add the Pages origin to `CORS_ORIGINS`.
 
 ## Configuration
 
@@ -292,9 +291,8 @@ All variables live in one `.env` file at the repository root.
 | Variable | Required | Default | Purpose |
 |---|:---:|---|---|
 | `OPENROUTER_API_KEY` | **Yes** | none | Model access. Read only by the backend. |
-| `OPENROUTER_TEXT_MODEL` | No | `nvidia/nemotron-3.5-lightning:free` | Writes cards, node bodies and explanations |
+| `OPENROUTER_TEXT_MODEL` | No | `nvidia/nemotron-3.5-lightning:free` | Writes cards, node bodies, explanations and Thinking mode |
 | `OPENROUTER_DECISION_MODEL` | No | `perplexity/pplx-decider-flash-v1.3:free` | Chooses flowchart topology |
-| `OPENROUTER_REASONING_MODEL` | No | `nvidia/nemotron-3.5-super-vl:free` | Powers Thinking mode |
 | `NAUTILUS_EMBEDDINGS` | No | auto | `minilm` or `hashing`; unset uses MiniLM when installed |
 | `DATABASE_URL` | No | SQLite at `backend/data/nautilus.db` | Set a `postgresql://` URL for Postgres |
 | `OWNER_DATABASE_URL` | Postgres only | none | Migration role connection |
@@ -329,17 +327,6 @@ Every request sends `X-Visitor-Id`, a UUID the browser generates once and keeps 
 <table>
   <tr>
     <td width="110" align="center" valign="top">
-      <a href="https://github.com/Tanay-s5">
-        <img src="https://github.com/Tanay-s5.png?size=180" width="88" height="88" alt="Tanay S" />
-      </a>
-    </td>
-    <td valign="top">
-      <strong>Tanay S</strong> · <a href="https://github.com/Tanay-s5">@Tanay-s5</a><br />
-      Converge backend. Designed the nine-field card model, field embeddings, weighted link scoring, boundary links, the rating API and the personalization pipeline.
-    </td>
-  </tr>
-  <tr>
-    <td width="110" align="center" valign="top">
       <a href="https://github.com/Thanas-R">
         <img src="https://github.com/Thanas-R.png?size=180" width="88" height="88" alt="Thanas R" />
       </a>
@@ -349,11 +336,22 @@ Every request sends `X-Visitor-Id`, a UUID the browser generates once and keeps 
       Full frontend and much of the backend. Built the canvas, interactions, persistence, generation APIs, deployment, Thinking mode, the rating panel, and the site's logic and math.
     </td>
   </tr>
+  <tr>
+    <td width="110" align="center" valign="top">
+      <a href="https://github.com/Tanay-s5">
+        <img src="https://github.com/Tanay-s5.png?size=180" width="88" height="88" alt="Tanay S" />
+      </a>
+    </td>
+    <td valign="top">
+      <strong>Tanay S</strong> · <a href="https://github.com/Tanay-s5">@Tanay-s5</a><br />
+      Converge backend. Designed the nine-field card model, field embeddings, weighted link scoring, boundary links, the rating API and the personalization pipeline.
+    </td>
+  </tr>
 </table>
 
 ## License
 
-Copyright (C) 2026 Tanay S and Thanas R.
+Copyright (C) 2026 Thanas R and Tanay S.
 
 Nautilus is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3.
 

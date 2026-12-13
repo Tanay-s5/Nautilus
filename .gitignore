@@ -15,8 +15,6 @@ backend/data/*.json
 .env
 
 .DS_Store
-.wrangler/
-.dev.vars
 
 backend/data/*.db
 backend/data/*.db-shm
